@@ -1,11 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/logo-dark.svg" />
-  <img src="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/logo-light.svg" alt="typecast" width="120" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/banner-dark.svg" />
+  <img src="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/banner-light.svg" alt="typecast" width="360" />
 </picture>
-
-# typecast
 
 [Read the Docs](https://github.com/LNSD/typecast/tree/main/docs) · [Report Bug](https://github.com/LNSD/typecast/issues/new?labels=bug) · [Request Feature](https://github.com/LNSD/typecast/issues/new?labels=enhancement)
 
@@ -30,17 +28,6 @@ produced at compile time from one declaration, so a mapping is written in one pl
 > Typecast is at the design stage: the macros and their syntax are not settled, and the crate exports nothing
 > yet. The requirements and the decisions it is built to are recorded in [`docs/arch/`](docs/arch/) as they
 > are made.
-
-## Documentation
-
-The documentation in [`docs/`](docs/) is written for the people and the agents who work on typecast:
-
-| Directory | Holds |
-|---|---|
-| [`docs/arch/`](docs/arch/) | Product requirements (PRDs) and architecture decision records (ADRs), written before and while a feature is built |
-| [`docs/feat/`](docs/feat/) | What each shipped feature does |
-| [`docs/code/`](docs/code/) | The code rules a change is held to |
-| [`docs/__meta__/`](docs/__meta__/) | The format each of those documents follows, checked by [lorecraft](https://github.com/LNSD/lorecraft) |
 
 ## Contributing
 
