@@ -1,0 +1,100 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Frontmatter, section structure, section word caps and token budget for a code rule in docs/code/. The prose authorities are docs/__meta__/code.md section 2 for the frontmatter, section 5 for the structure and section 1 (Avoid Context Bloat) for the length, which states the rule without fixing a number; this file is their machine-checkable half, and its caps and budget are that rule made decidable, set from the corpus as it stands. The order is: an optional Table of Contents, the document's own rule sections, then the Checklist, then the two reference sections, adjacent, with nothing after them. The word caps keep each section's prose concise: a word is a whitespace-delimited token of prose, and fenced code blocks and table rows are not counted, so an example costs no words. A section's cap covers its H3 children, and the cap on the `any` run applies to each of its sections alone. Rule is named here, ahead of the run, only for its own cap, since a namespace spec cannot lift this one's: Rule and Checklist each restate the whole document once, Rule before the examples and the Checklist after them. The reference sections are navigation and are not capped. Each named section also carries a `description`, what the section holds, and `examples`, samples of its body drawn from the corpus's own documents: an author whose document lacks the section is shown the description and the first example, and the rest serve a reader of this file. The token budget is on the whole file, frontmatter, code and tables included: what loading it costs an agent, in o200k_base tokens whichever agent reads it.",
+  "frontmatter": {
+    "type": "object",
+    "required": ["name", "description", "type", "scope"],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Kebab-case. Must match the filename minus .md, which the checker verifies separately."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "allOf": [
+          {
+            "pattern": "Load when",
+            "$comment": "The trigger clause naming the situations this document governs."
+          },
+          {
+            "not": { "pattern": "\\.\\s*$" },
+            "$comment": "No trailing period."
+          }
+        ]
+      },
+      "type": {
+        "enum": ["principle", "core", "arch", "crate"],
+        "description": "The kind of code rule. meta is for the specs in docs/__meta__/, never a document here."
+      },
+      "scope": {
+        "type": "string",
+        "pattern": "^(?:global|crate:[a-z0-9]+(?:-[a-z0-9]+)*|pkg:[a-z][a-z0-9.+-]*/[^\\s@?#/]+(?:/[^\\s@?#/]+)*(?:@[^\\s?#]+)?(?:\\?[^\\s#]+)?(?:#\\S+)?)$",
+        "description": "global; crate:<name> naming a crate of the workspace by its directory name under crates/, kebab-case, as in crate:typecast; or a core code rule's one dependency by its package URL, a purl written whole as the purl specification defines it, as in pkg:cargo/syn or pkg:cargo/thiserror; a purl starts with pkg: and holds a /, which a crate scope never does."
+      },
+      "status": {
+        "enum": ["draft", "stable", "deprecated"],
+        "description": "Optional. The lifecycle of the document, not of what it describes: draft while it is still being argued, deprecated once the codebase has moved off it. Absent means stable."
+      },
+      "generated": {
+        "type": "object",
+        "required": ["by"],
+        "properties": {
+          "by": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+        },
+        "description": "Optional. How the current content was produced: by is <producer>/<version>, human:<id> or process:<id>, and at is an ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$ 8601 instant with an explicit UTC offset."
+      },
+      "verified": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["by"],
+          "properties": {
+            "by": { "type": "string", "minLength": 1 },
+            "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+          }
+        },
+        "description": "Optional. Who has since checked the document against the code, one entry per check, each shaped as generated is."
+      }
+    }
+  },
+  "empty_sections": "forbidden",
+  "tokens": 5000,
+  "outline": [
+    {
+      "section": "Table of Contents",
+      "optional": true,
+      "description": "Links to the sections of a lengthy document. A list of links, so it carries no word cap."
+    },
+    {
+      "section": "Rule",
+      "optional": true,
+      "words": 700,
+      "description": "The rule stated whole, in the imperative present, before the examples; it restates nothing another document owns and carries no migration narrative.",
+      "examples": ["A struct or module owns one responsibility. Split when any of these observable signals is present:\n\n1. **Multiple external systems**: the methods touch several distinct outside worlds (Postgres, object storage,\n   an RPC endpoint, the filesystem). Each boundary is its own concern. Three is a strong signal; two warrants a\n   split when they change independently.\n2. **Disjoint field access**: the methods partition into groups that touch non-overlapping sets of fields. The\n   groups are separate types sharing a struct by coincidence.\n3. **Mixed I/O and transformation**: the same unit both performs effects (query, fetch, write) and does pure\n   computation (parsing, planning, encoding). Extract the pure part — it is the part worth unit testing, and\n   effects make that impossible.\n\nWhen a signal fires, split into focused units and compose them."]
+    },
+    { "any": true, "words": 350 },
+    {
+      "section": "Checklist",
+      "words": 250,
+      "description": "The last section a reader acts on: a verification list of items the author ticks before committing, each one a checkable statement of a rule in the document. It restates the whole document once, after the examples.",
+      "examples": ["Before committing code, verify:\n\n- [ ] Conversions are written as `From` impls; no `Into` impl was written by hand\n- [ ] Trait bounds accept `impl Into<T>` rather than requiring `From`\n- [ ] Call sites use `.into()` / `.try_into()`; `T::from` appears only where inference has nothing to work\n      with, or as a function reference in a `map`\n- [ ] Fallible conversions are `TryFrom` with a named error; no `From` impl can panic\n- [ ] Numeric narrowing uses `try_into()` and handles the failure\n- [ ] Every remaining `as` cast has a structurally guaranteed bound, stated in a comment at the cast\n- [ ] No `transmute`\n- [ ] Borrowed views are `AsRef` or an inherent `as_*` method\n- [ ] Any `Deref` impl targets an immutable borrowed type (`str`, `[u8]`, `Path`), never an owned or mutable one"]
+    },
+    {
+      "section": "References",
+      "optional": true,
+      "description": "Cross-references to other code rules, one bullet each, naming the relationship (Related, Foundation, Companion or Extends) and following the direction rules for the document's type.",
+      "examples": ["- [rust-fn](rust-fn.md) - Extends: What a conversion method is named, and what its receiver promises\n- [rust-fn-parse](rust-fn-parse.md) - Related: `FromStr`, the conversion that turns a string into a domain type\n- [pattern-newtype](pattern-newtype.md) - Related: The wrappers most of these conversions exist for\n- [rust-docs-comments](rust-docs-comments.md) - Related: Owns the comment an `as` cast must carry\n- [principle-type-driven-design](principle-type-driven-design.md) - Foundation: A conversion that cannot fail\n  should be unable to fail by construction, not by assertion"]
+    },
+    {
+      "section": "External References",
+      "optional": true,
+      "description": "Links to external articles, books or specifications that support the rules; adjacent to References and placed after it.",
+      "examples": ["- [Rust API Guidelines — Newtypes](https://rust-lang.github.io/api-guidelines/type-safety.html#newtypes-provide-static-distinctions-c-newtype)\n- [Parse, Don't Validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)\n- [The Ultimate Guide to Rust Newtypes](https://www.howtocodeit.com/guides/ultimate-guide-rust-newtypes)"]
+    }
+  ]
+}

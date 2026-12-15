@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Narrows code.spec.json for docs/code/pattern-*.md, which is applied as well. The prose authority is docs/__meta__/code-pattern.md. The frontmatter fixes type and scope. The four rule sections open the document, in this order; what closes it is code.spec.json's business.",
+  "frontmatter": {
+    "type": "object",
+    "properties": {
+      "type": { "const": "core" },
+      "scope": { "const": "global" }
+    }
+  },
+  "outline": [
+    {
+      "section": "Rule",
+      "description": "A clear, actionable statement of what the pattern solves and when to apply it, including how to recognize the situations where the pattern is needed.",
+      "examples": ["Use the builder pattern when construction has multiple required fields. The built type carries no `Option` fields for data that must always be present: the builder holds the optionality, and `build()` enforces completeness. A struct that exposes required data as `Option` because \"it is set during construction\" leaks its construction concerns into every consumer, and consumers must never unwrap fields that are guaranteed to exist."]
+    },
+    {
+      "section": "Examples",
+      "description": "At least one and recommended no more than five Bad/Good pairs in Rust, Bad first, each with a brief context and comments saying why it is bad or good. Examples are fabricated and cite no module; several are a numbered list.",
+      "examples": ["```rust\n// ❌ Bad — easy to forget required fields, consumers deal with Option\npub struct Config { pub database_url: Option<String>, pub port: Option<u16> }\n\n// Every consumer must unwrap or check fields that should always exist\nfn connect(config: &Config) {\n    let url = config.database_url.as_ref().expect(\"missing url\"); // runtime panic risk\n}\n```\n\n```rust\n// ✅ Good — builder enforces completeness, built type has no Option for required fields\npub struct Config { database_url: String, port: u16 } // No Option — guaranteed to exist\n\npub struct ConfigBuilder { database_url: Option<String>, port: Option<u16> }\n\nimpl ConfigBuilder {\n    pub fn new() -> Self {\n        Self { database_url: None, port: None }\n    }\n\n    pub fn database_url(mut self, url: String) -> Self {\n        self.database_url = Some(url);\n        self\n    }\n\n    pub fn port(mut self, port: u16) -> Self {\n        self.port = Some(port);\n        self\n    }\n\n    // Yields a Config whose database_url is String, not Option<String> — no unwrapping downstream\n    pub fn build(self) -> Result<Config, BuildError> {\n        Ok(Config {\n            database_url: self.database_url.ok_or(BuildError::MissingDatabaseUrl)?,\n            port: self.port.ok_or(BuildError::MissingPort)?,\n        })\n    }\n}\n```"]
+    },
+    {
+      "section": "Why It Matters",
+      "description": "The practical consequences of not using the pattern and the benefits of applying it, focused on type safety, failure modes caught early, maintainability and correctness.",
+      "examples": ["Required data represented as `Option` forces every consumer to handle a `None` that should never occur. The builder isolates construction complexity in one place and produces a type that unconditionally guarantees its required fields, removing an entire class of runtime panics from unwrapping \"always-present\" fields."]
+    },
+    {
+      "section": "Pragmatism Caveat",
+      "description": "When the pattern is overkill and a simpler alternative suffices; every pattern must acknowledge when not to use it.",
+      "examples": ["Not every struct needs a builder. A struct with 2-3 required fields all available at construction time is clearer with a plain `new()`. Use a builder when construction is genuinely complex: many fields, a mix of required and optional, or an order that matters. Prefer a type-state builder when misuse would be a serious bug; a runtime `build() -> Result` is fine for configuration-style objects where a clear error message suffices."]
+    },
+    { "any": true }
+  ]
+}

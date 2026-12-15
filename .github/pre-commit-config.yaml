@@ -1,0 +1,60 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+- repo: local
+  hooks:
+  ## Rust hooks
+  - id: fmt
+    name: Format code
+    language: system
+    entry: just fmt
+    types_or: [rust, cargo, cargo-lock]
+    stages: [pre-commit, pre-merge-commit, manual]
+    pass_filenames: false
+    require_serial: true
+  - id: fmt-check
+    name: Check code formatting
+    language: system
+    entry: just fmt-check
+    types_or: [rust, cargo, cargo-lock]
+    stages: [pre-push, manual]
+    pass_filenames: false
+    require_serial: true
+  - id: check
+    name: Check all crates for compilation errors
+    language: system
+    entry: just check
+    types_or: [rust, cargo, cargo-lock]
+    stages: [pre-push, manual]
+    pass_filenames: false
+    require_serial: true
+  - id: clippy
+    name: Lint Rust code with clippy
+    language: system
+    entry: just clippy
+    types_or: [rust, cargo, cargo-lock]
+    stages: [pre-push, manual]
+    pass_filenames: false
+    require_serial: true
+  - id: check-unused-deps
+    name: Check for unused Rust dependencies
+    language: system
+    entry: just check-unused-deps
+    types_or: [rust, cargo, cargo-lock]
+    stages: [pre-push, manual]
+    pass_filenames: false
+  ## Document hooks
+  - id: check-docs
+    name: Check the documents and the skills
+    language: system
+    entry: just check-docs
+    files: ^(docs/|\.agents/skills/)
+    stages: [pre-push, manual]
+    pass_filenames: false
+    require_serial: true
+  ## Commit hooks
+  - id: check-commit-msg
+    name: Check the commit message
+    language: system
+    entry: gitlint --config .github/gitlint --staged --msg-filename
+    stages: [commit-msg]

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 0 264 264" width="264" height="264" role="img" aria-label="typecast">
+  <title>typecast</title>
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#78889e"/>
+      <stop offset=".55" stop-color="#35445c"/>
+      <stop offset="1" stop-color="#172339"/>
+    </linearGradient>
+    <linearGradient id="heat" x2="0" y2="1">
+      <stop stop-color="#ffca48"/>
+      <stop offset=".46" stop-color="#ff851b"/>
+      <stop offset="1" stop-color="#e63716"/>
+    </linearGradient>
+  </defs>
+  <!-- The angle brackets of a generic, in steel. -->
+  <path fill="url(#steel)" d="M104 9V41L40 105 93 158V190L8 105Z
+    M136 9V41L200 105 147 158V190L232 105Z"/>
+  <!-- The mould: a square steel tray, seen from above its front edge, that the drop lands in. -->
+  <polygon fill="#78889e" points="56,214 184,214 204,232 36,232"/>
+  <polygon fill="#ff851b" points="64,218 176,218 189,229 51,229"/>
+  <rect fill="url(#steel)" x="36" y="232" width="168" height="24"/>
+  <!-- The molten T, its stem ending in the last drop of the pour. -->
+  <path fill="url(#heat)" d="M53 105L74 84H166L187 105 170 122H149
+    Q132 122 131 141C128 182 139 190 139 205
+    A19 19 0 0 1 101 205C101 190 112 182 109 141
+    Q108 122 91 122H70Z"/>
+</svg>

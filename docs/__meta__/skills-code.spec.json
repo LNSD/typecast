@@ -1,0 +1,5 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Narrows skills.spec.json for code-* entries. The prose authority is skills-code.md; it sets a 6500-token whole-entry budget to leave room for the longest current code-* entry, code-check.",
+  "tokens": 6500
+}

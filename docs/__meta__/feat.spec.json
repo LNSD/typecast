@@ -1,0 +1,133 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Frontmatter, section structure, section word caps and token budget for a feat doc in docs/feat/. The prose authorities are docs/__meta__/feat.md section 2 for the frontmatter, section 4 for the structure and section 6 for the caps and the budget; this file is their machine-checkable half. It is the base layer: a namespace layer, feat-<namespace>.spec.json, is applied on its own beside it and can only add to it. It states what every feat doc carries whatever its type or namespace: Summary, Table of Contents and Key Concepts open it, the optional sections keep their relative order, sections the document invents for itself follow them, and References then Code References close it, both being references: one to other documents, one to the code. Usage and Code References are optional here for every type; which type requires or forbids them is a prose rule in feat.md section 4, checked by review, never a condition here. The word caps keep each section's prose concise: a word is a whitespace-delimited token of prose, and fenced code blocks and table rows are not counted, since examples and reference tables are what a feat doc is for. A section's cap covers its H3 children, and the cap on the `any` run applies to each of its sections alone. Table of Contents, References and Code References carry no cap: each is a list of links. Each named section also carries a `description`, what the section holds, and `examples`, samples of its body: an author whose document lacks the section is shown the description and the first example, and the rest serve a reader of this file. The corpus holds no document yet, so the samples are illustrative: they show the shape of a section in typecast's subject matter, and describe no feature typecast has. The token budget is on the whole file, frontmatter, code and tables included: what loading it costs an agent, in o200k_base tokens whichever agent reads it.",
+  "frontmatter": {
+    "type": "object",
+    "required": ["name", "description", "type", "maturity", "components"],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Kebab-case. Must match the filename minus .md, which the checker verifies separately."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "allOf": [
+          {
+            "pattern": "Load when",
+            "$comment": "The trigger clause naming the questions this document answers."
+          },
+          {
+            "not": { "pattern": "\\.\\s*$" },
+            "$comment": "No trailing period."
+          }
+        ]
+      },
+      "type": {
+        "enum": ["meta", "feature", "component"],
+        "description": "meta groups a feature area, feature documents a user-facing capability, component documents an internal building block."
+      },
+      "maturity": {
+        "enum": ["stable", "experimental", "unstable", "development"],
+        "description": "Feature maturity. States where the feature stands today; never a version number."
+      },
+      "components": {
+        "type": "string",
+        "pattern": "^\\s*crate:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\s*,\\s*crate:[a-z0-9]+(?:-[a-z0-9]+)*)*\\s*$",
+        "description": "Comma-separated, each entry prefixed crate: (a crate of the workspace by its package name, kebab-case, and nothing deeper). The pattern fixes the prefix and the character set; that an entry names a crate the workspace holds is stated in feat.md section 2 and verified by reading."
+      },
+      "status": {
+        "enum": ["draft", "stable", "deprecated"],
+        "description": "Optional. The lifecycle of the document, not of what it describes: draft while it is still being argued, deprecated once the codebase has moved off it. Absent means stable."
+      },
+      "generated": {
+        "type": "object",
+        "required": ["by"],
+        "properties": {
+          "by": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+        },
+        "description": "Optional. How the current content was produced: by is <producer>/<version>, human:<id> or process:<id>, and at is an ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$ 8601 instant with an explicit UTC offset."
+      },
+      "verified": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["by"],
+          "properties": {
+            "by": { "type": "string", "minLength": 1 },
+            "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+          }
+        },
+        "description": "Optional. Who has since checked the document against the code, one entry per check, each shaped as generated is."
+      }
+    }
+  },
+  "empty_sections": "forbidden",
+  "tokens": 4000,
+  "outline": [
+    {
+      "section": "Summary",
+      "words": 80,
+      "description": "Two to four sentences expanding on the frontmatter description: what the feature does, why it exists and its primary use.",
+      "examples": ["A DTO carries every field of the domain type it is declared for, under the same name. A field can be renamed\nor left out of one DTO without touching the domain type. The conversions between the two follow the declaration,\nso a renamed field is still converted."]
+    },
+    {
+      "section": "Table of Contents",
+      "description": "Links to the sections below it, one numbered entry per section, starting at Key Concepts.",
+      "examples": ["1. [Key Concepts](#key-concepts)\n2. [Configuration](#configuration)\n3. [Usage](#usage)\n4. [Limitations](#limitations)\n5. [References](#references)\n6. [Code References](#code-references)"]
+    },
+    {
+      "section": "Key Concepts",
+      "words": 200,
+      "description": "The terms the document uses, defined once, in one line each.",
+      "examples": ["- **Domain type**: The type the application works with, and the one a DTO is declared for.\n- **DTO**: A generated type that carries a domain type's data across a boundary, such as an API.\n- **Declaration**: What a developer writes to ask for a DTO; every generated item follows from it."]
+    },
+    {
+      "section": "Architecture",
+      "optional": true,
+      "words": 400,
+      "description": "How the feature fits together: data flow and component interaction. Included only when the flow is not obvious from the usage examples.",
+      "examples": ["### Expansion Flow\n\n1. The declaration is read and checked; one that cannot be read fails the build at the declaration.\n2. The DTO is generated from the fields of the domain type.\n3. The conversions in both directions are generated from the same fields."]
+    },
+    {
+      "section": "Configuration",
+      "optional": true,
+      "words": 300,
+      "description": "Options, their defaults and where they are read from, usually as a table.",
+      "examples": ["| Option | Default | Description |\n|--------|---------|-------------|\n| Field name | The domain field's name | The name the field takes in the DTO |\n| Left out | No | Whether the DTO carries the field at all |"]
+    },
+    {
+      "section": "Usage",
+      "optional": true,
+      "words": 400,
+      "description": "How to invoke the feature, with working examples in fenced blocks: the declaration a reader writes and what it generates. Required for a feature document, forbidden for a meta document.",
+      "examples": [
+        "### Converting in Both Directions\n\n```rust\n// `User` is the domain type, and `UserDto` the DTO declared for it.\nlet dto = UserDto::from(user);\nlet user = User::try_from(dto)?;\n```\n\nBoth conversions are generated with the DTO; neither is written by hand."
+      ]
+    },
+    {
+      "section": "Limitations",
+      "optional": true,
+      "words": 200,
+      "description": "The feature's known constraints, as a short list.",
+      "examples": ["- A DTO is declared for one domain type, never for two.\n- A field left out of a DTO is not restored by the conversion back to the domain type."]
+    },
+    { "any": true, "words": 300 },
+    {
+      "section": "References",
+      "optional": true,
+      "description": "Cross-references to other feat docs, one per line with the relationship named first (Dependency, Alternative, Related, Extended by or Base), linking up to the base and never down to an extension; and to the PRD and ADRs in docs/arch/ the feature comes from, as Source.",
+      "examples": ["- [dto-fields](dto-fields.md) - Base: which fields a generated type carries\n- [conversion](conversion.md) - Dependency: the conversions generated for the renamed field\n- [prd-007](../arch/prd-007-field-renames.md) - Source: the requirements the attribute answers"]
+    },
+    {
+      "section": "Code References",
+      "optional": true,
+      "description": "The source files behind the feature, one entry per line and never wrapped, each naming a file and how it relates to the feature without explaining its logic. Required for a component document, forbidden for a meta document.",
+      "examples": ["- `crates/typecast/src/fields.rs` - Reads the fields of a domain type\n- `crates/typecast/src/convert.rs` - Generates the conversions in both directions"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Narrows skills.spec.json for docs-* entries. The prose authority is skills-docs.md; it sets a 3500-token whole-entry budget for documentation workflows.",
+  "tokens": 3500
+}

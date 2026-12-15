@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "Narrows code.spec.json for docs/code/principle-*.md, which is applied as well. The prose authority is docs/__meta__/code-principle.md. The frontmatter fixes type and scope. The four rule sections open the document, in this order; what closes it is code.spec.json's business.",
+  "frontmatter": {
+    "type": "object",
+    "properties": {
+      "type": { "const": "principle" },
+      "scope": { "const": "global" }
+    }
+  },
+  "outline": [
+    {
+      "section": "Rule",
+      "description": "A clear, actionable statement of what to do and what not to do, including guidance on how to recognize violations.",
+      "examples": ["A function or method may only talk to its immediate collaborators. Do not reach through chains of values to get\nat something buried deep in the graph. A method `m` of a type `T` may only call methods on `T` itself (`self`),\non values passed as arguments to `m`, on values `m` created, and on values held in `T`'s own fields.\n\nIf you write `a.b().c().do_something()` — or, with public fields, `a.b.c.do_something()` — you are violating\nthe principle. Stop at `a.b()`: if you need something from `c`, ask `a` (or `b`) to hand you the value, or\naccept the value as a parameter."]
+    },
+    {
+      "section": "Examples",
+      "description": "At least one and recommended no more than five Bad/Good pairs in Rust, Bad first, idiomatic for this project (the workspace's edition, a typed error for every failure, no unwrap outside a test), each with a brief context and comments saying why it is bad or good. Examples are fabricated and cite no module; several are a numbered list.",
+      "examples": ["1. **Ask the collaborator, don't navigate its internals**\n   A pool owns a `HashMap<Kind, Arc<Client>>`, the key scheme, and the \"is this backend configured\" decision.\n\n```rust\n// ❌ Bad — reaches through the pool into its map and through the client into its transport.\n// This caller now depends on the key being the kind (not the endpoint), on clients being\n// stored as Arc, and on Client exposing a raw channel. Any of the three changing breaks it,\n// and nothing in the type system says this caller exists.\nasync fn fetch_head(pool: &ClientPool, endpoint: &Endpoint) -> Result<Head, FetchError> {\n    let client = pool.clients.get(&endpoint.kind).expect(\"configured\");\n    client.transport.request(HeadRequest::new(endpoint.url())).await\n}\n```\n\n```rust\n// ✅ Good — one call to the immediate collaborator, which answers the question completely.\n// This caller knows two things: ask the pool for a lease, or report why it cannot have one.\nasync fn fetch_head(pool: &ClientPool, endpoint: &Endpoint) -> Result<Head, FetchError> {\n    match pool.lease_for(endpoint).await? {\n        Lease::Ready(client) => client.head().await,\n        Lease::Unconfigured(reason) => Err(FetchError::Unconfigured(reason)),\n    }\n}\n```"]
+    },
+    {
+      "section": "Why It Matters",
+      "description": "The practical consequences of violating the principle and the benefits of following it, focused on maintenance burden, coupling, bug risk and testability.",
+      "examples": ["Reach-through chains turn a private implementation detail into a public contract by accident. When a pool\nchanges its cache key from the backend kind to `(kind, endpoint)`, every caller that read its map breaks — and\nnothing in the type system told you those callers existed. Keeping to immediate collaborators lets a crate\nrestructure its internals as long as its methods keep their meaning."]
+    },
+    {
+      "section": "Pragmatism Caveat",
+      "description": "When deviation from the principle is acceptable and what documentation it requires; it must state that undocumented violations are always wrong.",
+      "examples": ["A short reach-through is occasionally the honest choice: navigating a plain data structure you own (a\ndeserialized config, a payload you just validated) is reading data, not coupling. The rule targets navigation\nthrough _behavioral_ values that could hide their internals. When you deliberately reach through one, add a\ncomment explaining why the alternatives (a delegating method on the direct collaborator, or passing the value\nin) were rejected. An undocumented violation is always wrong."]
+    },
+    { "any": true }
+  ]
+}

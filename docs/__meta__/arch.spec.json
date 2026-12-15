@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lnsd/lorecraft/v0.4.0/docs/schemas/structure.spec.json",
+  "description": "The machine-checkable half of docs/__meta__/arch.md: the frontmatter every document in docs/arch/ carries, one H1 title first, no empty section, and References closing the document. It is the base layer; a namespace layer per document kind is applied on its own beside it and can only add to it. No section has a word cap and the file has no token budget.",
+  "empty_sections": "forbidden",
+  "frontmatter": {
+    "type": "object",
+    "required": [
+      "name",
+      "description",
+      "type",
+      "status"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z]+-[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "<kind>-<NNN>-<slug>: the document's kind, a three-digit number from one sequence shared by every document in docs/arch/, then the subject in a few kebab-case words. See docs/__meta__/arch.md#2-naming.",
+        "examples": [
+          "adr-004-macro-input",
+          "prd-007-field-renames"
+        ]
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One sentence: what the document decides or requires."
+      },
+      "type": {
+        "type": "string",
+        "pattern": "^[a-z]+$",
+        "description": "The document's kind, equal to the filename's prefix."
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Where the document stands; the kind's namespace spec states the vocabulary."
+      }
+    }
+  },
+  "outline": [
+    {
+      "any": true
+    },
+    {
+      "section": "References",
+      "description": "The documents the document comes from, builds on or leads to, each with its relation.",
+      "examples": [
+        "- [prd-007](prd-007-field-renames.md) - Source: The requirements this decision answers\n- [adr-004](adr-004-macro-input.md) - Related: The declaration this record reads"
+      ]
+    }
+  ]
+}
