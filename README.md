@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/banner-dark.svg" />
-  <img src="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/banner-light.svg" alt="typecast" width="360" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/logo-dark.svg" />
+  <img src="https://raw.githubusercontent.com/LNSD/typecast/main/docs/assets/logo-light.svg" alt="typecast" width="120" />
 </picture>
 
 # typecast
